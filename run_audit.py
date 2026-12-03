@@ -332,6 +332,21 @@ def write_report(con: duckdb.DuckDBPyConnection, report_path: Path, db_path: Pat
                  estimated_waste_usd DESC
     """).fetchall()
 
+    bad_trace_rows = con.execute("""
+        SELECT
+            trace_id, workflow_name, customer_id, trace_status,
+            total_cost_usd, wasted_retry_usd, total_input_tokens,
+            total_retries, any_fallback, max_step_index
+        FROM workflow_traces
+        WHERE trace_status != 'completed'
+           OR total_retries > 0
+           OR any_fallback = TRUE
+           OR total_input_tokens >= 3000
+           OR max_step_index > 6
+        ORDER BY wasted_retry_usd DESC, total_cost_usd DESC
+        LIMIT 10
+    """).fetchall()
+
     top_wf = wf_rows[0] if wf_rows else None
     top_wf_line = (
         f"Highest-waste workflow currently is **`{top_wf[0]}`** (`{top_wf[1] or 'unattributed'}`) "
@@ -410,6 +425,21 @@ def write_report(con: duckdb.DuckDBPyConnection, report_path: Path, db_path: Pat
             f"${(w_spend or 0.0):.6f} | ${(w_waste or 0.0):.6f} | {w_cps} | "
             f"{(avg_in or 0.0):.0f} | {ret or 0} | {fb or 0} |"
         )
+
+    if bad_trace_rows:
+        lines.extend([
+            "",
+            "### Top Problematic Traces",
+            "",
+            "| Trace ID | Workflow | Status | Spend (USD) | Waste (USD) | Input Tok | Retries | Fallback | Max Step |",
+            "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+        ])
+        for tid, wf, cust, st, t_spend, t_waste, t_in, t_ret, t_fb, t_step in bad_trace_rows:
+            lines.append(
+                f"| `{tid}` | `{wf}` | `{st}` | ${(t_spend or 0.0):.6f} | "
+                f"${(t_waste or 0.0):.6f} | {t_in or 0} | {t_ret or 0} | "
+                f"{'Yes' if t_fb else 'No'} | {t_step or 1} |"
+            )
 
     lines.extend(["", "## 4. Detected Anomalies & Estimated Impact", ""])
     if anom_rows:

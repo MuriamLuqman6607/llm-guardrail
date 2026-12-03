@@ -1,0 +1,54 @@
+[
+  {
+    "event_id": "ev_clean_01",
+    "trace_id": "tr_clean_01",
+    "workflow_name": "ticket_router",
+    "customer_id": "cust_acme",
+    "model_id": "claude-haiku-4-5",
+    "input_tokens": 920,
+    "output_tokens": 180,
+    "event_timestamp": "2026-12-03T06:00:00Z"
+  },
+  {
+    "event_id": "ev_messy_02",
+    "trace_id": "tr_messy_02",
+    "workflow_name": "ticket_router",
+    "customer_id": "cust_acme",
+    "model_id": "claude-haiku-4-5",
+    "input_tokens": 1150,
+    "output_tokens": 210,
+    "cached_tokens": null,
+    "retry_count": 0,
+    "fallback_triggered": 0,
+    "status": "success",
+    "event_timestamp": "2026-12-03T06:05:00Z"
+  },
+  {
+    "event_id": "ev_leaky_03",
+    "trace_id": "tr_leaky_03",
+    "workflow_name": "ticket_router",
+    "customer_id": "cust_acme",
+    "model_id": "claude-sonnet-4",
+    "input_tokens": 6400,
+    "output_tokens": 320,
+    "cached_tokens": 0,
+    "retry_count": 2,
+    "fallback_triggered": 1,
+    "status": "success",
+    "event_timestamp": "2026-12-03T06:10:00Z"
+  },
+  {
+    "event_id": "ev_fail_04",
+    "trace_id": "tr_fail_04",
+    "workflow_name": "ticket_router",
+    "customer_id": "cust_acme",
+    "model_id": "claude-sonnet-4",
+    "input_tokens": 4100,
+    "output_tokens": 0,
+    "retry_count": 1,
+    "fallback_triggered": true,
+    "status": "timeout",
+    "error_code": "TIMEOUT_504",
+    "event_timestamp": "2026-12-03T06:15:00Z"
+  }
+]
