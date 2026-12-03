@@ -1,0 +1,14 @@
+# Virtual environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Local databases & client audit runs
+*.duckdb
+*.duckdb.wal
+audits/
+
+# Editor / OS clutter
+.DS_Store
+Thumbs.db
