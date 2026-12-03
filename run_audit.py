@@ -5,6 +5,7 @@ from pathlib import Path
 import duckdb
 
 DB_PATH = Path("llm_guardrail_dev.duckdb")
+SCHEMA_PATH = Path("schema.sql")
 INPUT_JSON = Path("data/sample_client_traces.json")
 REPORT_PATH = Path("reports/ai_spend_diagnostic_report.md")
 
@@ -16,6 +17,12 @@ REQUIRED_FIELDS = (
     "output_tokens",
     "event_timestamp",
 )
+
+
+def ensure_schema(con: duckdb.DuckDBPyConnection, schema_path: Path = SCHEMA_PATH) -> None:
+    if not schema_path.exists():
+        raise FileNotFoundError(f"Schema file not found: {schema_path}")
+    con.execute(schema_path.read_text(encoding="utf-8"))
 
 
 def seed_reference_data(con: duckdb.DuckDBPyConnection) -> None:
@@ -431,7 +438,8 @@ def write_report(con: duckdb.DuckDBPyConnection, report_path: Path, db_path: Pat
     ])
 
     report_path.write_text("\n".join(lines), encoding="utf-8")
-    
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Run AI unit-economics & runaway-spend audit on a JSON trace file."
@@ -462,6 +470,7 @@ def main() -> None:
     args.db.parent.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect(str(args.db))
     try:
+        ensure_schema(con)
         seed_reference_data(con)
         spans_added, traces_refreshed = ingest_file(con, args.input)
         alerts_added = run_checks(con)
@@ -473,6 +482,7 @@ def main() -> None:
         f"Audit complete -> db: {args.db}, input: {args.input}, new spans: {spans_added}, "
         f"refreshed traces: {traces_refreshed}, new alerts: {alerts_added}, report: {args.output}"
     )
+
 
 if __name__ == "__main__":
     main()
