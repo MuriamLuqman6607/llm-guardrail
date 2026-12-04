@@ -1,8 +1,20 @@
 # LLM Guardrail — AI Unit-Economics & Runaway-Spend Diagnostic Pipeline
 
+**Author:** Muriam Luqman  
+**Role:** AI Data & Backend Engineer (FinOps & Observability)  
+**Project Type:** AI Unit-Economics & Runaway-Spend Diagnostic CLI  
+**Status:** Completed ✅  
+**Tech Stack:** Python, DuckDB, SQL, JSON Telemetry, CLI Tooling  
+**Deployment:** Local-First CLI / Embedded DuckDB Analytics (Zero Infrastructure Overhead)
+
+---
+## Executive Summary
+
 A lightweight, local-first CLI diagnostic pipeline that audits LLM span telemetry, isolates hidden token and retry leaks, calculates true cost per completed workflow, and generates actionable Markdown reports with before/after spend comparisons.
 
+[GitHub Repository](https://github.com/MuriamLuqman6607/llm-guardrail)
 ![Architecture Diagram](docs/LLM_Guardrail.jpg)
+
 
 ---
 
