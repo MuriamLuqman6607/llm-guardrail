@@ -98,10 +98,10 @@ def get_model_rates(con: duckdb.DuckDBPyConnection, model_id: str, event_timesta
 
 def compute_span_cost(ev: dict, rates: tuple) -> float:
     in_rate, out_rate, cache_rate = rates
-    in_tok = int(ev.get("input_tokens", 0))
-    out_tok = int(ev.get("output_tokens", 0))
-    cached_tok = int(ev.get("cached_tokens", 0))
-    retries = int(ev.get("retry_count", 0))
+    in_tok = int(ev.get("input_tokens") or 0)
+    out_tok = int(ev.get("output_tokens") or 0)
+    cached_tok = int(ev.get("cached_tokens") or 0)
+    retries = int(ev.get("retry_count") or 0)
 
     billable_in = max(in_tok - cached_tok, 0)
     raw_cost = (
@@ -110,7 +110,6 @@ def compute_span_cost(ev: dict, rates: tuple) -> float:
         + (out_tok / 1_000_000) * out_rate
     )
     return raw_cost * (1.0 + 0.30 * retries)
-
 
 def refresh_traces(con: duckdb.DuckDBPyConnection, trace_ids: list[str]) -> None:
     for tid in sorted(set(trace_ids)):
